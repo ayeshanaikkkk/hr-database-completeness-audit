@@ -54,6 +54,36 @@ The databases have no foreign-key or unique constraints on purpose, to mimic a l
 
 Red bars show checks that got worse and blue bars show checks that improved. The full comparison is in `outputs/snapshot_comparison_checks.csv`.
 
+## How to run
+Requires Python 3.9 or later. SQLite is built into Python, so no database server is needed.
+
+1. Install the packages:
+```
+pip install -r requirements.txt
+```
+2. Generate the three snapshot databases (A, B and a defect-free CLEAN one):
+```
+python src/gen_data.py data
+```
+3. Audit each snapshot. Results are saved to the audit log:
+```
+python src/audit.py --db data/snapshot_A.db --label A --log data/audit_log.db
+python src/audit.py --db data/snapshot_B.db --label B --log data/audit_log.db
+```
+4. Compare the two snapshots:
+```
+python src/compare.py --log data/audit_log.db --a A --b B --out outputs
+```
+5. Create the heatmaps and the Word report:
+```
+python src/make_charts.py
+python src/make_report.py
+```
+
+Run all commands from the repository's main folder. Steps 2 to 5 recreate the files in `data/` and `outputs/`.
+
+To audit your own database, point `--db` at any SQLite file with the same six tables. As a sanity check, run the audit on `data/snapshot_CLEAN.db`: it should score 100 with zero violations.
+
 ## Project structure
 - `src/` - data generator, check catalogue, audit procedure, comparison, charts and report builder
 - `data/` - the three SQLite snapshots, ground-truth error counts and the audit log
@@ -61,7 +91,9 @@ Red bars show checks that got worse and blue bars show checks that improved. The
 - `sql/` - all 50 audit queries as one standalone SQL script (`audit_queries.sql`)
 - `report/` - the four-page audit report (Word and PDF)
 
-More files (requirements, tests and limitations) will be added over the coming days.
+- `requirements.txt` - Python packages needed
+
+Tests and a limitations file will be added over the coming days.
 
 ## Severity weights
 Critical = 5, High = 3, Medium = 2, Low = 1. Score = 100 x (1 - weighted failure rate).

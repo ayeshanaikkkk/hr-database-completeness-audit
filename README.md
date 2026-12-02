@@ -80,6 +80,11 @@ python src/make_charts.py
 python src/make_report.py
 ```
 
+To run the tests (they check that the clean snapshot scores 100 and that simple checks match the injected defects):
+```
+python tests/test_audit.py
+```
+
 Run all commands from the repository's main folder. Steps 2 to 5 recreate the files in `data/` and `outputs/`.
 
 To audit your own database, point `--db` at any SQLite file with the same six tables. As a sanity check, run the audit on `data/snapshot_CLEAN.db`: it should score 100 with zero violations.
@@ -91,9 +96,12 @@ To audit your own database, point `--db` at any SQLite file with the same six ta
 - `sql/` - all 50 audit queries as one standalone SQL script (`audit_queries.sql`)
 - `report/` - the four-page audit report (Word and PDF)
 
+- `tests/` - automated tests for the audit (`test_audit.py`)
 - `requirements.txt` - Python packages needed
+- `LIMITATIONS.md` - limits of the scoring approach and future work
 
-Tests and a limitations file will be added over the coming days.
+## Limitations and future work
+The scoring is a judgement-based model on synthetic data. The main limits (dilution of scores, subjective weights, overlapping checks) and ideas for next steps are in [LIMITATIONS.md](LIMITATIONS.md).
 
 ## Severity weights
 Critical = 5, High = 3, Medium = 2, Low = 1. Score = 100 x (1 - weighted failure rate).
